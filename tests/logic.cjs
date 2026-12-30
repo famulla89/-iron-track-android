@@ -12,3 +12,13 @@ let legacy=run("legacy({ex:[['Bizepscurls','Bizeps']],logs:[{id:1,date:'2026-12-
 assert.throws(()=>run("validate({...db,plan:[]})"));
 for(let page of ['home','work','plan','progress','more','devices','body','history','backup','share','day'])run('go('+JSON.stringify(page)+')');
 console.log('PASS: 20-day inclusive dates, 12 planned workout days, ladder, per-side volume, cardio interval math, level vs km/h, override, unique days, persistence, legacy import, invalid backup rejection, all page templates.');
+// Version 2.1: exact cumulative totals, date attribution, daily plans and integrity.
+eq('awards.length',37);eq('volumeAwards.at(-1).limit',1000000000);eq('achievementData().totals.vol',375);eq('ironRank().current.limit',100);eq('ironRank().next.limit',500);eq('achievementData().items.find(x=>x.key==="v100").date',run('today()'));eq('achievementData().totals.days',1);
+run('newTrainingDay(today());dayDraft.name="Schulter-Massaker";addDayExercise("e3");addDayExercise("e11");dayDraft.asTemplate=true;saveTrainingDay()');eq('db.sessions.length',1);eq('db.routines.length',1);eq('stats(db.logs).days',1);eq('sessionAt(today()).items.length',2);eq('JSON.parse(localStorage.getItem(KEY)).routines.length',1);
+run('trainDayItem(0)');eq('sd.sets.length',3);eq('sd.ex', 'e3');run('sd.sets.forEach(s=>s.kg=20);saveWorkout("strength")');eq('achievementData().totals.vol',1095);eq('ironRank().current.limit',1000);eq('page','trainingDay');eq('awardReport().awards.some(x=>x.key==="v1000")',true);eq('JSON.parse(formatAwardExport("json")).volumeKg',1095);
+run('db.logs.pop()');eq('ironRank().current.limit',100);run('db.logs=[]');eq('ironRank().next.limit',100);eq('achievementData().totals.vol',0);eq('achievementData().items.filter(a=>a.date).length',0);
+run('let oldV2=initial();delete oldV2.sessions;delete oldV2.routines;validate(oldV2)');eq('oldV2.sessions.length',0);assert.throws(()=>run('validate({...db,sessions:[{date:today(),name:"bad",items:[{ex:"missing"}]}]})'));
+for(let page of ['home','trainingDays','trainingDay','awards','awardExport'])run('go('+JSON.stringify(page)+')');run('newTrainingDay(today())');eq('page','dayForm');
+// Boundary: huge levels are cumulative (not a single lift), no overshoot or double counting.
+run('let massive={kind:"strength",date:today(),factor:2,sets:Array.from({length:200},()=>({kg:2000,reps:10000,sec:0}))}');eq('achievementData([massive],[]).totals.vol',8000000000);eq('ironRank(achievementData([massive],[])).next',null);eq('achievementData([massive],[]).items.filter(a=>a.type==="vol"&&a.date).length',21);
+console.log('PASS 2.1: 37 awards, exact cumulative volume, 1bn threshold, plan/template creation, day prefill and return, valid export, derived unlocks, old backup migration, malformed plan rejection.');
