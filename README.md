@@ -1,2 +1,4 @@
-# IRON TRACK
-Android Fitness-App. APK über GitHub Actions erstellen.
+# IRON TRACK: Road to Budapest 2.0
+Standalone Android app, 20-day challenge (default 01–20 January 2027, editable), local offline tracking. Contains no personal data. Install separately from the original app (package de.irontrack.fitness.budapest). Import existing v1 JSON backups in More > Backup. Local backups include private photos; challenge sharing excludes private body data.
+Features: 12 planned workout days, editable 20-day plan, exercises, weighted/bodyweight/timed sets, ladders, drop/superset labels, cardio intervals and level/velocity distinction, interval/pause timers, histories, records, charts, daily and seven-day comparisons, local body check-ins, device photos, CSV/JSON text export/import. No account or cloud sync.
+Run node tests/logic.cjs for logic checks; install dependencies and Playwright Chromium for npm run test:browser. GitHub Actions builds and verifies the debug-signed APK. No permanent signing key is configured; backup before reinstalling future versions. This edition uses a new package ID to leave v1 data untouched. Timers are intended for foreground use. Generated editorial photography is included for offline use.

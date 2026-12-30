@@ -1,0 +1,14 @@
+const vm=require('node:vm'),fs=require('node:fs'),assert=require('node:assert/strict');
+let map=new Map(),storage=new Map();const context={console,crypto:require('node:crypto').webcrypto,document:{getElementById(k){if(!map.has(k))map.set(k,{innerHTML:'',textContent:'',value:'',classList:{add(){},remove(){}}});return map.get(k)}},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},window:{scrollTo(){}},navigator:{},setInterval(){},clearTimeout(){},setTimeout(){},confirm:()=>true};
+vm.createContext(context);vm.runInContext(fs.readFileSync('www/app.js','utf8'),context);let run=s=>vm.runInContext(s,context);let eq=(expr,val)=>assert.equal(run(expr),val,expr);
+eq('db.plan.length',20);eq('end()','2027-01-20');eq('db.plan.filter(p=>p!==5).length',12);eq('shift("2027-01-31",1)','2027-02-01');eq('validDate("2027-02-30")',false);
+run("sd.sets=[1,2,3,4,5].map(reps=>({kg:12.5,reps,sec:0}));sd.factor=2;sd.mode='Leiter'");
+eq('reps(sDraft())',30);eq('volume(sDraft())',375);eq('maxKg(sDraft())',12.5);
+run("cd.intervals=[{min:10,speed:6,grade:0},{min:2,speed:10,grade:0},{min:5,speed:6,grade:0}];cd.unit='km/h'");eq('duration(cDraft())',17);assert.ok(Math.abs(run('dist(cDraft())')-1.833333333333)<1e-8);
+run("cd.unit='Stufe'");eq('dist(cDraft())',null);run("cd.distance='2.1'");eq('dist(cDraft())',2.1);
+run("sd.date=today();sd.ex='e11';sd.note='Test';saveWorkout('strength');cd.date=today();saveWorkout('cardio')");eq('db.logs.length',2);eq('stats(db.logs).days',1);eq('stats(db.logs).reps',30);eq('stats(db.logs).vol',375);eq('stats(db.logs).km',2.1);
+eq('JSON.parse(localStorage.getItem(KEY)).logs.length',2);
+let legacy=run("legacy({ex:[['Bizepscurls','Bizeps']],logs:[{id:1,date:'2026-12-30',name:'Bizepscurls',sets:[[12,1,0],[12,2,0],[12,3,0],[12,4,0],[12,5,0]],reps:30,vol:360}],body:[{date:'2026-12-30',kg:113}]})");assert.equal(legacy.logs[0].factor,2);run("validate(legacy({ex:[],logs:[],body:[]}))");
+assert.throws(()=>run("validate({...db,plan:[]})"));
+for(let page of ['home','work','plan','progress','more','devices','body','history','backup','share','day'])run('go('+JSON.stringify(page)+')');
+console.log('PASS: 20-day inclusive dates, 12 planned workout days, ladder, per-side volume, cardio interval math, level vs km/h, override, unique days, persistence, legacy import, invalid backup rejection, all page templates.');
