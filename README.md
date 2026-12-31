@@ -12,3 +12,9 @@ Surprise mode: unearned achievement names, criteria and joke messages are not sh
 - 100 geheime Tageskarten (20 Tier-Fakten mit Quellen, 80 Sprüche), eine je tatsächlich dokumentiertem Trainingstag oder freiwilligem Check-in; Pausen bleiben erlaubt. Keine Pflicht, alle Karten in einer Runde zu entdecken.
 - Nach 20 Tagen eine neue Runde starten; frühere Runden werden mit ihren Datumsbereichen und Plänen archiviert. Training, Eisen-Konto, Medaillen, Vorlagen und Karten bleiben erhalten. Freies Training ist jederzeit möglich.
 - Karten-Sammlung als Text teilen; vollständiges JSON-Backup enthält auch Karten und Runden. Vor Installation einer anders signierten APK unbedingt Backup exportieren.
+
+## 2.3 – Muskelgruppen und eigene Übungen
+- Training beginnt mit einer Muskelgruppen-Auswahl. Rücken, Brust, Schulter, Arme (Bizeps/Trizeps), Beine, Bauch, Ganzkörper und optional Alle; Cardio bleibt separat.
+- 23 zusätzliche Standardübungen mit stabilen IDs, darunter Kreuzheben, Rudervarianten und Brustpresse. Bestehende Übungen, logische Zuordnungen, Verlauf und individuelle Vorlagen bleiben unverändert. Neue Standardübungen werden erst bei der ersten Datenmigration ergänzt; eine bereits vorhandene gleichnamige Übung wird nicht dupliziert.
+- Eigene Übungen direkt aus der gewählten Gruppe hinzufügen. Die Gruppe ist vorausgewählt, kann aber geändert werden. Auch Trainingsplanung und Übungsbibliothek haben Gruppenfilter.
+- Die ausgelieferte lokale 2.3-APK verwendet dieselbe Signatur wie die ausgelieferte lokale 2.2-APK. Sicherungen vor Updates bleiben empfohlen.
