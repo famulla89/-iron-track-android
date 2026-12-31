@@ -18,3 +18,9 @@ Surprise mode: unearned achievement names, criteria and joke messages are not sh
 - 23 zusätzliche Standardübungen mit stabilen IDs, darunter Kreuzheben, Rudervarianten und Brustpresse. Bestehende Übungen, logische Zuordnungen, Verlauf und individuelle Vorlagen bleiben unverändert. Neue Standardübungen werden erst bei der ersten Datenmigration ergänzt; eine bereits vorhandene gleichnamige Übung wird nicht dupliziert.
 - Eigene Übungen direkt aus der gewählten Gruppe hinzufügen. Die Gruppe ist vorausgewählt, kann aber geändert werden. Auch Trainingsplanung und Übungsbibliothek haben Gruppenfilter.
 - Die ausgelieferte lokale 2.3-APK verwendet dieselbe Signatur wie die ausgelieferte lokale 2.2-APK. Sicherungen vor Updates bleiben empfohlen.
+
+## 2.4 – Level-Verlauf & Tagesmissionen
+- 179 kumulative Eisen-Level (einschließlich der 21 bisherigen Meilensteine); 100 ursprüngliche Medaillen bleiben separat. Zwischen 100.000 und 250.000 kg erscheint alle 10.000 kg ein Rang. Freischaltungen werden aus allen vorhandenen Einträgen mit Datum berechnet. Nur erreichte Rangtitel sind sichtbar. Unter Analyse wird der Gesamt-Level unabhängig vom Zeitraum angezeigt.
+- Level-Verlauf nach Eisen, Muskelgruppen und einzelnen Übungen; erreichte Eisen-Level sind im Erfolgsbericht (Text / CSV / JSON) enthalten.
+- 40 freiwillige Tagesmissionen (zwei unterschiedliche 20-Tage-Runden); zukünftige Aufgaben bleiben geheim, Notizen sind optional und privat. Eine Mission pro Kalendertag der Runde, ohne Pflicht oder Nachteile bei ausgelassenen Aufgaben. Ab der dritten Runde wiederholt sich der Aufgabenpool. Missionen und Notizen sind im vollständigen JSON-Backup enthalten, nicht im öffentlichen Erfolgsbericht.
+- Die lokale 2.4-APK aktualisiert 2.3 mit derselben Signatur. Vor dem Update trotzdem vollständiges JSON-Backup sichern.

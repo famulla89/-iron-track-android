@@ -13,10 +13,10 @@ assert.throws(()=>run("validate({...db,plan:[]})"));
 for(let page of ['home','work','plan','progress','more','devices','body','history','backup','share','day'])run('go('+JSON.stringify(page)+')');
 console.log('PASS: 20-day inclusive dates, 12 planned workout days, ladder, per-side volume, cardio interval math, level vs km/h, override, unique days, persistence, legacy import, invalid backup rejection, all page templates.');
 // Version 2.1: exact cumulative totals, date attribution, daily plans and integrity.
-eq('awards.length',100);eq('volumeAwards.at(-1).limit',1000000000);eq('achievementData().totals.vol',375);eq('ironRank().current.limit',100);eq('ironRank().next.limit',500);eq('achievementData().items.find(x=>x.key==="v100").date',run('today()'));eq('achievementData().totals.days',1);
+eq('awards.length',100);eq('volumeAwards.at(-1).limit',1000000000);eq('achievementData().totals.vol',375);eq('ironRank().current.limit',250);eq('ironRank().next.limit',500);eq('achievementData().items.find(x=>x.key==="v100").date',run('today()'));eq('achievementData().totals.days',1);
 run('newTrainingDay(today());dayDraft.name="Schulter-Massaker";addDayExercise("e3");addDayExercise("e11");dayDraft.asTemplate=true;saveTrainingDay()');eq('db.sessions.length',1);eq('db.routines.length',1);eq('stats(db.logs).days',1);eq('sessionAt(today()).items.length',2);eq('JSON.parse(localStorage.getItem(KEY)).routines.length',1);
 run('trainDayItem(0)');eq('sd.sets.length',3);eq('sd.ex', 'e3');run('sd.sets.forEach(s=>s.kg=20);saveWorkout("strength")');eq('achievementData().totals.vol',1095);eq('ironRank().current.limit',1000);eq('page','trainingDay');eq('awardReport().awards.some(x=>x.key==="v1000")',true);eq('JSON.parse(formatAwardExport("json")).volumeKg',1095);
-run('db.logs.pop()');eq('ironRank().current.limit',100);run('db.logs=[]');eq('ironRank().next.limit',100);eq('achievementData().totals.vol',0);eq('achievementData().items.filter(a=>a.date).length',0);
+run('db.logs.pop()');eq('ironRank().current.limit',250);run('db.logs=[]');eq('ironRank().next.limit',100);eq('achievementData().totals.vol',0);eq('achievementData().items.filter(a=>a.date).length',0);
 run('let oldV2=initial();delete oldV2.sessions;delete oldV2.routines;validate(oldV2)');eq('oldV2.sessions.length',0);assert.throws(()=>run('validate({...db,sessions:[{date:today(),name:"bad",items:[{ex:"missing"}]}]})'));
 for(let page of ['home','trainingDays','trainingDay','awards','awardExport'])run('go('+JSON.stringify(page)+')');run('newTrainingDay(today())');eq('page','dayForm');
 // Boundary: huge levels are cumulative (not a single lift), no overshoot or double counting.
@@ -40,3 +40,27 @@ run('sd.date=today();sd.sets=[{kg:25,reps:12,sec:0}];saveWorkout("strength")');e
 run('newTrainingDay(today());dayDraft.name="Rücken-Tag";chooseDayGroup("Rücken");addDayExercise("e10");newDevice("day","Rücken");$("deviceName").value="Test Plan";$("deviceGroup").value="Rücken";$("deviceKind").value="Maschine";$("deviceSetting").value="";saveDevice()');eq('page','dayForm');eq('dayDraft.name','Rücken-Tag');eq('dayDraft.items.length',2);eq('exFind(dayDraft.items[1].ex).name','Test Plan');
 run('let prior23=copy(db);prior23.ex=prior23.ex.filter(x=>!x.id.startsWith("c23-"));delete prior23.catalogRevision;prior23.ex.push({id:"custom-kreuzheben",name:"Kreuzheben",group:"Rücken",kind:"Langhantel",setting:"Eigener Griff",photo:""});let prev23Logs=JSON.stringify(prior23.logs);validate(prior23)');eq('prior23.ex.filter(x=>x.name==="Kreuzheben").length',1);eq('prior23.ex.find(x=>x.name==="Kreuzheben").setting','Eigener Griff');eq('JSON.stringify(prior23.logs)',run('prev23Logs'));eq('prior23.catalogRevision',1);run('prior23.ex=prior23.ex.filter(x=>x.name!=="Brustpresse");validate(prior23)');eq('prior23.ex.some(x=>x.name==="Brustpresse")',false);
 console.log('PASS 2.3: 23 new exercises, group-isolated choices, direct add/return, saved volume, planning draft retained, migration preserves IDs/logs/custom devices, no duplicate defaults.');
+// 2.4: densely spaced rank thresholds, retrospective unlocks, secret future titles.
+eq('ironLevelCatalog.filter(a=>a.major).length',21);
+eq('new Set(ironLevelCatalog.map(a=>a.title)).size',run('ironLevelCatalog.length'));
+eq('ironLevelCatalog.every((a,i)=>i===0||a.limit>ironLevelCatalog[i-1].limit)',true);
+eq('ironLevelCatalog.filter(a=>a.limit>=100000&&a.limit<=250000).length',16);
+eq('ironLevelCatalog.filter(a=>a.limit>=100000&&a.limit<=250000).every((a,i)=>a.limit===100000+10000*i)',true);
+eq('ironLevelCatalog.at(-1).limit',1000000000);
+run('db=initial();db.logs=[{kind:"strength",date:shift(today(),-1),ex:"e11",mode:"Normal",factor:1,sets:[{kg:200,reps:15,sec:0}]},{kind:"strength",date:today(),ex:"e11",mode:"Normal",factor:1,sets:[{kg:211,reps:20,sec:0}]}]');
+eq('ironRank().value',7220);eq('ironRank().current.limit',7000);eq('ironRank().next.limit',8000);eq('ironRank().progress',22);
+eq('achievementData().rankHistory.find(a=>a.limit===3000).date',run('shift(today(),-1)'));eq('achievementData().rankHistory.find(a=>a.limit===3500).date',run('today()'));
+eq('awardReport().ironLevels.length',run('ironRank().current.level'));eq('awardReport().ironLevels.every(a=>a.limit<=7220)',true);
+run('openLevelHistory()');assert.ok(run('$( "app").innerHTML.includes(ironRank().current.title)'));assert.ok(!run('$( "app").innerHTML.includes(ironRank().next.title)'));run('changeLevelTab("group")');assert.match(run('$("app").innerHTML'),/Bizeps/);run('changeLevelTab("exercise")');assert.match(run('$("app").innerHTML'),/Bizepscurls/);
+run('db=initial();openLevelHistory()');eq('ironRank().current',null);eq('ironRank().next.limit',100);assert.ok(!run('$( "app").innerHTML.includes(ironLevelCatalog[0].title)'));
+// Mission dates, privacy, optional completion, valid backup and new-round continuity.
+eq('dailyMissions.length',40);eq('new Set(dailyMissions.map(x=>x.title)).size',40);
+run('db.profile.start=shift(today(),-2);openMissions()');eq('missionForDate(today()).id',2);eq('missionForDate(shift(today(),1))',null);
+assert.ok(!run('$("app").innerHTML.includes(dailyMissions[3].title)'));
+let baseMissionStats=run('JSON.stringify(stats(db.logs))');
+run('$("missionNote").value="Ein gutes Gespräch";saveMission(today(),true)');eq('db.missions.length',1);eq('missionRecord(today()).done',true);eq('missionRecord(today()).note','Ein gutes Gespräch');eq('JSON.parse(localStorage.getItem(KEY)).missions[0].done',true);eq('JSON.stringify(stats(db.logs))',baseMissionStats);eq('awardReport().awards.length',0);
+run('db=validate(JSON.parse(localStorage.getItem(KEY)));openMissions()');eq('missionRecord(today()).note','Ein gutes Gespräch');run('$("missionNote").value="Korrigiert";saveMission(today(),false)');eq('missionRecord(today()).done',false);eq('missionRecord(today()).note','Korrigiert');
+run('let old24=initial();delete old24.missions;validate(old24)');eq('old24.missions.length',0);
+assert.throws(()=>run('validate({...db,missions:[{date:today(),mission:40,done:true,note:""}]})'));assert.throws(()=>run('validate({...db,missions:[{date:today(),mission:1,done:true,note:"x".repeat(501)}]})'));assert.throws(()=>run('validate({...db,missions:[db.missions[0],db.missions[0]]})'));
+run('db=initial();db.profile.start=shift(today(),-20);let priorMissionDate=shift(today(),-1);$("missionNote").value="Letzter Tag";saveMission(priorMissionDate,true)');eq('missionRecord(priorMissionDate).mission',19);run('startNextRound()');eq('missionForDate(today()).id',20);eq('missionRecord(priorMissionDate).note','Letzter Tag');run('openMissions();chooseMissionRound("0")');assert.match(run('$("app").innerHTML'),/1\/20 erledigt/);
+console.log('PASS 2.4: '+run('ironLevelCatalog.length')+' iron levels, 21 preserved major awards, retrospective unlocks, hidden future ranks, export, 40 voluntary missions, rollover, date gating, privacy, optional completion and note persistence.');
